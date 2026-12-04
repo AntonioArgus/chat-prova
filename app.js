@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v18';
+  const VERSIONE_APP = 'v19';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
@@ -222,13 +222,20 @@
     prompt_.value = 'Creami una lista di ' + numParole + ' parole casuali in italiano';
     autosize(); statoBottone();
     prompt_.focus({ preventScroll: true });
+    cursoreInFondo(); setTimeout(cursoreInFondo, 60);
+  }
+  function cursoreInFondo() {
+    const r = document.createRange(); r.selectNodeContents(prompt_); r.collapse(false);
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
   }
 
   /* ---------- tastiera subito, come l'app vera ---------- */
   // Safari permette di aprire la tastiera solo dopo un tocco: ci proviamo all'apertura e, se non parte, al primo tocco.
   function aprimiTastiera() { if (panel.hidden) prompt_.focus({ preventScroll: true }); }
   aprimiTastiera();
-  document.addEventListener('pointerup', e => { if (document.activeElement !== prompt_ && panel.hidden && !busy && !listEl && !e.target.closest('#hTitle,#hLeft,#hRight')) aprimiTastiera(); }, { passive: true });
+  document.addEventListener('pointerup', e => { if (document.activeElement !== prompt_ && panel.hidden && !busy && !listEl && !sent) aprimiTastiera(); }, { passive: true });
+  addEventListener('pageshow', aprimiTastiera);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) aprimiTastiera(); });
   // con la tastiera aperta la pagina si accorcia: la barra resta sopra la tastiera
   function adattaAltezza() {
     const vv = window.visualViewport; if (!vv) return;
