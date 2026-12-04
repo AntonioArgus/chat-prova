@@ -8,6 +8,12 @@
 
   const $ = id => document.getElementById(id);
   const chat = $('chat'), thread = $('thread'), prompt_ = $('prompt'), sendBtn = $('send');
+  Object.defineProperty(prompt_, 'value', {
+    get() { return this.innerText.replace(/\n$/, ''); },
+    set(v) { this.textContent = v; }
+  });
+  prompt_.addEventListener('input', () => { if (!prompt_.textContent.length) prompt_.innerHTML = ''; });
+  prompt_.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
   const eng = new Engine(WORDS);
 
   let numParole = parseInt(localStorage.getItem('words_n') || '1000', 10);
@@ -28,7 +34,6 @@
     misuratore.textContent = prompt_.value;
     // se il testo non sta più nella riga singola, i bottoni scendono sotto (come nell'app vera)
     box.classList.toggle('multi', prompt_.value.includes('\n') || misuratore.offsetWidth > (singleW - 4));
-    prompt_.style.height = 'auto'; prompt_.style.height = Math.min(prompt_.scrollHeight, 110) + 'px';
   }
   function statoBottone() { if (busy || sent) return; const v = prompt_.value.trim().length > 0; sendBtn.className = v ? 'arrow' : 'wave'; sendBtn.innerHTML = v ? '' : '<i></i><i></i><i></i><i></i>'; }
   prompt_.addEventListener('input', () => { autosize(); statoBottone(); });
@@ -225,6 +230,7 @@
     document.body.classList.toggle('nokb', !tastiera);
     window.scrollTo(0, 0);
   }
+  prompt_.addEventListener('blur', () => { [100, 400, 900, 1600].forEach(ms => setTimeout(adattaAltezza, ms)); });
   if (window.visualViewport) { visualViewport.addEventListener('resize', adattaAltezza); visualViewport.addEventListener('scroll', adattaAltezza); adattaAltezza(); }
 
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

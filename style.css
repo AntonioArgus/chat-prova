@@ -39,15 +39,16 @@ body.sent #composer { padding-left:35px; padding-right:35px; }
 #box.multi .plus { order:1; margin-right:auto; }
 #box.multi .mic { order:2; }
 #box.multi #send { order:3; }
-#prompt { flex:1; min-width:0; background:transparent; border:0; outline:0; color:var(--fg); font:inherit; font-size:17px; line-height:22px; resize:none; max-height:110px; padding:0; margin:0; caret-color:#4d8df5; }
-#prompt::placeholder { color:var(--mut); }
+#prompt { flex:1; min-width:0; background:transparent; border:0; outline:0; color:var(--fg); font:inherit; font-size:17px; line-height:22px; max-height:110px; padding:0; margin:0; caret-color:#4d8df5; }
+#prompt:empty::before { content:attr(data-ph); color:var(--mut); pointer-events:none; }
+#prompt { white-space:pre-wrap; word-break:break-word; overflow-y:auto; -webkit-user-select:text; user-select:text; }
 .plus { color:var(--fg); display:flex; width:22px; }
 .plus svg { width:22px; height:22px; }
 .mic { color:var(--fg); flex:0 0 auto; width:20px; height:20px; }
 #send { flex:0 0 auto; width:32px; height:32px; border-radius:50%; border:0; background:#3b82f6; color:#fff; display:flex; align-items:center; justify-content:center; gap:3px; padding:0; }
 #send.wave i { display:block; width:2.5px; border-radius:2px; background:#fff; }
 #send.wave i:nth-child(1){height:6px} #send.wave i:nth-child(2){height:12px} #send.wave i:nth-child(3){height:9px} #send.wave i:nth-child(4){height:4px}
-#send.arrow { background:#fff; color:#000; font-size:18px; font-weight:700; }
+#send.arrow { background:#3b82f6; color:#fff; font-size:18px; font-weight:700; }
 #send.arrow::before { content:"↑"; }
 #send.stop::before { content:""; width:11px; height:11px; border-radius:3px; background:#fff; display:block; }
 #send.stop { background:#3b82f6; }
@@ -84,10 +85,10 @@ body.sent #hTitle { opacity:0; }
 
 /* ---- vetro liquido: si vede il testo che scorre sotto, sfocato e schiarito ---- */
 .pill, #box, #down {
-  background:rgba(120,120,128,.10);
+  background:rgba(120,120,128,.23);
   -webkit-backdrop-filter:blur(0.6px) saturate(1.9) brightness(1.3) contrast(1.05);
   backdrop-filter:blur(0.6px) saturate(1.9) brightness(1.3) contrast(1.05);
-  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.45), inset 0 -1px 1px rgba(255,255,255,.18), inset 0 0 0 1.5px rgba(255,255,255,.14), 0 6px 20px rgba(0,0,0,.35);
+  box-shadow: inset 0 1px 0.5px rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.09);
 }
 #down { background:rgba(120,120,128,.20); }
 
