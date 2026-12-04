@@ -30,7 +30,7 @@ body.nokb #empty { bottom:calc(76px + env(safe-area-inset-bottom)); }
 .bot b { font-weight:700; }
 
 #composer { position:absolute; left:0; right:0; bottom:0; z-index:4; padding:8px 12px 12px; }
-body.nokb #composer { padding-bottom:calc(2px + env(safe-area-inset-bottom)); }
+body.nokb #composer { padding-bottom:max(0px, calc(env(safe-area-inset-bottom) - 10px)); }
 #box { border-radius:24px; min-height:47px; padding:7px 7px 7px 14px; display:flex; align-items:center; gap:14px; }
 #box.multi { flex-wrap:wrap; padding:12px 8px 7px 16px; gap:6px 14px; }
 #box.multi #prompt { flex:1 0 100%; order:0; }
@@ -81,11 +81,11 @@ body.sent #hTitle { opacity:0; }
 
 /* ---- vetro liquido: si vede il testo che scorre sotto, sfocato e schiarito ---- */
 .pill, #box, #down {
-  background:rgba(120,120,128,.36);
-  -webkit-backdrop-filter:blur(14px) saturate(1.8) brightness(1.15);
-  backdrop-filter:blur(14px) saturate(1.8) brightness(1.15);
+  background:rgba(120,120,128,.13);
+  -webkit-backdrop-filter:blur(3px) saturate(1.7) brightness(1.12);
+  backdrop-filter:blur(3px) saturate(1.7) brightness(1.12);
   box-shadow: inset 0 1px 0.5px rgba(255,255,255,.30), inset 0 -0.5px 0.5px rgba(255,255,255,.08), inset 0 0 0 1px rgba(255,255,255,.07), 0 6px 20px rgba(0,0,0,.35);
 }
-#down { background:rgba(120,120,128,.40); }
+#down { background:rgba(120,120,128,.20); }
 
 .row-w.f { animation:fade .6s ease both; }
