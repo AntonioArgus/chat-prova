@@ -1,0 +1,169 @@
+(function () {
+  'use strict';
+  const { Engine, parseCount, cleanSecret } = WordsEngine;
+  const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
+  const ROW_H = 26;
+  const FRASE_FINALE = 'parole casuali';
+
+  const $ = id => document.getElementById(id);
+  const chat = $('chat'), thread = $('thread'), prompt_ = $('prompt'), sendBtn = $('send');
+  const eng = new Engine(WORDS);
+
+  let timerSec = parseInt(localStorage.getItem('words_timer') || '5', 10);
+  let total = 1000, listEl = null, rows = new Map();   // rows: indice → {el, li}
+  let hasScrolled = false;       // da quando ha scelto l'ultima lettera, ha ripreso a scorrere?
+  let staleVisible = false;      // ci sono righe vecchie ancora in vista (da cambiare al primo movimento)
+  let idleT = null, lastTop = 0, busy = false;
+
+  /* ---------- il finto ChatGPT ---------- */
+  function autosize() { prompt_.style.height = 'auto'; prompt_.style.height = Math.min(prompt_.scrollHeight, 120) + 'px'; }
+  function statoBottone() { const v = prompt_.value.trim().length > 0; sendBtn.className = v ? 'arrow' : 'wave'; sendBtn.innerHTML = v ? '' : '<i></i><i></i><i></i><i></i>'; }
+  prompt_.addEventListener('input', () => { autosize(); statoBottone(); });
+  function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; thread.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function invia() {
+    const testo = prompt_.value.trim();
+    if (!testo || busy) return;
+    busy = true;
+    total = parseCount(testo);
+    chat.classList.add('started');
+    bubble('user', testo);
+    prompt_.value = ''; autosize(); statoBottone(); prompt_.blur();
+    await sleep(500);
+    const bot = bubble('bot', '');
+    const n = String(total).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const frase = 'Ecco una lista di ' + n + ' parole casuali in italiano, numerate e senza un ordine logico. Ho mescolato oggetti, animali, luoghi, emozioni, concetti astratti, persone, natura e parole quotidiane.';
+    const grassetto = 'Ecco una lista di '.length, fineGr = ('Ecco una lista di ' + n + ' parole casuali in italiano').length;
+    for (let k = 1; k <= frase.length; k++) {
+      bot.innerHTML = frase.slice(0, Math.min(k, grassetto)) + (k > grassetto ? '<b>' + frase.slice(grassetto, Math.min(k, fineGr)) + '</b>' + frase.slice(fineGr, k) : '');
+      await sleep(7 + Math.random() * 10);
+    }
+    await sleep(300);
+    const h = document.createElement('h4'); h.className = 'bot'; h.textContent = 'Lista delle ' + n + ' parole'; thread.appendChild(h);
+    await sleep(200);
+    mostraLista();
+    busy = false;
+  }
+  sendBtn.addEventListener('click', invia);
+  prompt_.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); invia(); } });
+
+  /* ---------- la lista infinita ---------- */
+  function mostraLista() {
+    listEl = document.createElement('div'); listEl.id = 'list';
+    listEl.style.height = (total * ROW_H) + 'px';
+    thread.appendChild(listEl);
+    rows.clear(); hasScrolled = false; staleVisible = false; lastTop = chat.scrollTop;
+    chat.scrollTop = listEl.offsetTop - 120;
+    lastTop = chat.scrollTop;
+    render();
+  }
+  function viewRange() {
+    const top = chat.scrollTop - listEl.offsetTop;
+    return { top, first: Math.max(0, Math.floor(top / ROW_H) - 12), last: Math.min(total - 1, Math.ceil((top + chat.clientHeight) / ROW_H) + 12),
+             vFirst: Math.floor(top / ROW_H), vLast: Math.ceil((top + chat.clientHeight) / ROW_H) };
+  }
+  function setRow(rec, i) {
+    rec.li = eng.current;
+    rec.el.querySelector('.w').textContent = eng.wordFor(eng.current, i);
+  }
+  function render(refreshOnlyHidden) {
+    if (!listEl) return;
+    const v = viewRange();
+    for (const [i, rec] of rows) if (i < v.first || i > v.last) { rec.el.remove(); rows.delete(i); }
+    for (let i = v.first; i <= v.last; i++) {
+      let rec = rows.get(i);
+      if (!rec) {
+        const el = document.createElement('div'); el.className = 'row-w'; el.style.top = (i * ROW_H) + 'px';
+        el.innerHTML = '<span class="n">' + (i + 1) + '.</span><span class="w"></span>';
+        listEl.appendChild(el); rec = { el, li: -1 }; rows.set(i, rec); setRow(rec, i);
+      } else if (rec.li !== eng.current) {
+        const inView = i >= v.vFirst - 1 && i <= v.vLast + 1;
+        if (!(refreshOnlyHidden && inView)) setRow(rec, i);   // le righe in vista restano com'erano finché non riprende a scorrere
+      }
+    }
+  }
+
+  chat.addEventListener('scroll', () => {
+    if (!listEl) return;
+    const moved = Math.abs(chat.scrollTop - lastTop);
+    if (moved >= 2) { lastTop = chat.scrollTop; hasScrolled = true; staleVisible = false; }
+    render(false);
+    $('down').hidden = chat.scrollTop + chat.clientHeight >= chat.scrollHeight - 40;
+    clearTimeout(idleT);
+    if (timerSec > 0 && hasScrolled && eng.hasSecret() && eng.current < eng.count() - 1) idleT = setTimeout(avanza, timerSec * 1000);
+  }, { passive: true });
+
+  $('down').addEventListener('click', () => chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' }));
+
+  /* ---------- cambio di lettera ---------- */
+  function avanza() {
+    clearTimeout(idleT);
+    if (!eng.next()) return;
+    hasScrolled = false; staleVisible = true;
+    render(true);                       // cambia subito tutto ciò che non si vede
+    if (navigator.vibrate) navigator.vibrate(30);
+    aggiornaPannello();
+  }
+  function indietro() { if (eng.prev()) { hasScrolled = false; render(true); if (navigator.vibrate) navigator.vibrate([20, 40, 20]); aggiornaPannello(); } }
+
+  /* ---------- gesti nascosti ---------- */
+  // doppio tocco sull'icona in alto a destra = prossima lettera; in alto a sinistra = lettera precedente
+  function doppioTocco(el, fn) {
+    let t0 = 0;
+    el.addEventListener('pointerup', () => { const n = Date.now(); if (n - t0 < 450) { t0 = 0; fn(); } else t0 = n; });
+  }
+  doppioTocco($('hRight'), avanza);
+  doppioTocco($('hLeft'), indietro);
+  // pressione lunga sul titolo = pannello
+  (function () {
+    let t = null;
+    const t_ = $('hTitle');
+    const start = () => { t = setTimeout(apriPannello, 650); };
+    const stop = () => clearTimeout(t);
+    t_.addEventListener('pointerdown', start); t_.addEventListener('pointerup', stop); t_.addEventListener('pointerleave', stop); t_.addEventListener('pointercancel', stop);
+    t_.addEventListener('contextmenu', e => e.preventDefault());
+  })();
+
+  /* ---------- il pannello segreto ---------- */
+  const panel = $('panel'), pWord = $('pWord'), pPos = $('pPos'), pTimer = $('pTimer');
+  let posScelta = 3;
+  for (let p = 1; p <= 5; p++) {
+    const b = document.createElement('button'); b.textContent = p; b.dataset.p = p; pPos.appendChild(b);
+    b.addEventListener('click', () => { posScelta = p; aggiornaPannello(true); });
+  }
+  pWord.addEventListener('input', () => aggiornaPannello(true));
+  pTimer.addEventListener('change', () => { timerSec = Math.max(0, parseInt(pTimer.value || '0', 10)); localStorage.setItem('words_timer', timerSec); });
+  $('pPrev').addEventListener('click', indietro);
+  $('pNext').addEventListener('click', avanza);
+  $('pRestart').addEventListener('click', () => { eng.restart(); hasScrolled = false; render(false); aggiornaPannello(); });
+  $('pDone').addEventListener('click', chiudiPannello);
+
+  function apriPannello() {
+    pWord.value = eng.secret.toUpperCase(); posScelta = eng.pos; pTimer.value = timerSec;
+    panel.hidden = false; aggiornaPannello(true);
+    setTimeout(() => pWord.focus(), 50);
+  }
+  function aggiornaPannello(rileggi) {
+    if (rileggi) {
+      const w = cleanSecret(pWord.value);
+      if (w !== eng.secret || posScelta !== eng.pos) { eng.setSecret(w, posScelta); hasScrolled = false; if (listEl) render(false); }
+    }
+    for (const b of pPos.children) b.classList.toggle('on', +b.dataset.p === eng.pos);
+    $('pState').textContent = eng.hasSecret() ? ('lettera ' + (eng.current + 1) + ' di ' + eng.count()) : 'nessuna parola';
+    $('pPreview').innerHTML = eng.secret.split('').map((c, i) => '<span class="' + (i === eng.current ? 'cur' : '') + '">' + c.toUpperCase() + '</span>').join('') || '—';
+    $('pReport').innerHTML = eng.hasSecret()
+      ? 'Parole disponibili in posizione ' + eng.pos + ': ' + eng.report().map(r => '<span class="' + (r.n < MIN_PAROLE ? 'low' : '') + '">' + r.ch.toUpperCase() + ' ' + r.n + '</span>').join(' · ')
+      : '';
+  }
+  function chiudiPannello() {
+    aggiornaPannello(true);
+    panel.hidden = true; pWord.blur();
+    // la frase si completa da sola
+    const t = prompt_.value;
+    if (!/casuali\s*$/i.test(t)) prompt_.value = (t.replace(/\s+$/, '') + ' ' + FRASE_FINALE).replace(/^\s+/, '');
+    autosize(); statoBottone();
+  }
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
