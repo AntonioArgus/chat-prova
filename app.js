@@ -3,14 +3,16 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const FRASE_FINALE = 'mille parole casuali';
+  const NUMERI = [1000, 2000, 3000, 4000, 5000];
+  const aParole = n => n === 1000 ? 'mille' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
   const $ = id => document.getElementById(id);
   const chat = $('chat'), thread = $('thread'), prompt_ = $('prompt'), sendBtn = $('send');
   const eng = new Engine(WORDS);
 
+  let numParole = parseInt(localStorage.getItem('words_n') || '1000', 10);
   let timerSec = parseInt(localStorage.getItem('words_timer') || '5', 10);
-  let total = 1000, listEl = null, rows = new Map();   // rows: indice → {el, li}
+  let total = 1000, front = 0, listEl = null, rows = new Map();   // rows: indice → {el, li}
   let hasScrolled = false;       // da quando ha scelto l'ultima lettera, ha ripreso a scorrere?
   let staleVisible = false;      // ci sono righe vecchie ancora in vista (da cambiare al primo movimento)
   let idleT = null, lastTop = 0, busy = false, sent = false;
@@ -68,15 +70,31 @@
   /* ---------- la lista infinita ---------- */
   function mostraLista() {
     listEl = document.createElement('div'); listEl.id = 'list'; listEl.style.marginTop = '12px';
-    listEl.style.height = (total * ROW_H) + 'px';
+    front = 0; listEl.style.height = '0px';
     thread.appendChild(listEl);
     rows.clear(); hasScrolled = false; staleVisible = false; lastTop = chat.scrollTop;
     chat.scrollTop = 0; lastTop = 0;
     render();
+    genera();
+  }
+  // la lista nasce a blocchi, come se ChatGPT la stesse scrivendo adesso
+  let freshFrom = 1e9;
+  async function genera() {
+    while (front < total) {
+      await sleep(420 + Math.random() * 320);
+      if (!listEl) return;
+      freshFrom = front;
+      front = Math.min(total, front + 8 + Math.floor(Math.random() * 11));
+      listEl.style.height = (front * ROW_H) + 'px';
+      render(false);
+      setTimeout(() => { freshFrom = 1e9; }, 700);
+    }
+    sendBtn.className = 'wave'; sendBtn.innerHTML = '<i></i><i></i><i></i><i></i>';
+    $('down').hidden = chat.scrollTop + chat.clientHeight >= chat.scrollHeight - 40;
   }
   function viewRange() {
     const top = chat.scrollTop - listEl.offsetTop;
-    return { top, first: Math.max(0, Math.floor(top / ROW_H) - 12), last: Math.min(total - 1, Math.ceil((top + chat.clientHeight) / ROW_H) + 12),
+    return { top, first: Math.max(0, Math.floor(top / ROW_H) - 12), last: Math.min(front - 1, Math.ceil((top + chat.clientHeight) / ROW_H) + 12),
              vFirst: Math.floor(top / ROW_H), vLast: Math.ceil((top + chat.clientHeight) / ROW_H) };
   }
   function setRow(rec, i) {
@@ -90,7 +108,7 @@
     for (let i = v.first; i <= v.last; i++) {
       let rec = rows.get(i);
       if (!rec) {
-        const el = document.createElement('div'); el.className = 'row-w'; el.style.top = (i * ROW_H) + 'px';
+        const el = document.createElement('div'); el.className = 'row-w' + (i >= freshFrom ? ' f' : ''); el.style.top = (i * ROW_H) + 'px';
         const d = String(i + 1).length;
         el.innerHTML = '<span class="n" style="width:' + (d <= 2 ? 36 : d === 3 ? 44 : 54) + 'px">' + (i + 1) + '.</span><span class="w"></span>';
         listEl.appendChild(el); rec = { el, li: -1 }; rows.set(i, rec); setRow(rec, i);
@@ -154,6 +172,9 @@
   $('pPrev').addEventListener('click', indietro);
   $('pNext').addEventListener('click', avanza);
   $('pRestart').addEventListener('click', () => { eng.restart(); hasScrolled = false; render(false); aggiornaPannello(); });
+  const pNum = $('pNum');
+  NUMERI.forEach(n => { const b = document.createElement('button'); b.textContent = aParole(n); b.dataset.n = n; pNum.appendChild(b);
+    b.addEventListener('click', () => { numParole = n; localStorage.setItem('words_n', n); aggiornaPannello(); }); });
   $('pDone').addEventListener('click', chiudiPannello);
 
   function apriPannello() {
@@ -167,6 +188,7 @@
       if (w !== eng.secret || posScelta !== eng.pos) { eng.setSecret(w, posScelta); hasScrolled = false; if (listEl) render(false); }
     }
     for (const b of pPos.children) b.classList.toggle('on', +b.dataset.p === eng.pos);
+    for (const b of pNum.children) b.classList.toggle('on', +b.dataset.n === numParole);
     $('pState').textContent = eng.hasSecret() ? ('lettera ' + (eng.current + 1) + ' di ' + eng.count()) : 'nessuna parola';
     $('pPreview').innerHTML = eng.secret.split('').map((c, i) => '<span class="' + (i === eng.current ? 'cur' : '') + '">' + c.toUpperCase() + '</span>').join('') || '—';
     $('pReport').innerHTML = eng.hasSecret()
@@ -177,9 +199,9 @@
     aggiornaPannello(true);
     panel.hidden = true; pWord.blur();
     // la frase si completa da sola
-    // quello che Antonio ha scritto (anche «scrivi una lista di» o «… di parole») si completa in «… di mille parole casuali»
-    const base = prompt_.value.replace(/\s+$/, '').replace(/(\s+(mille|1000))?(\s+parole)?(\s+casuali)?$/i, '');
-    prompt_.value = (base ? base + ' ' : 'scrivi una lista di ') + FRASE_FINALE;
+    // quello che Antonio ha scritto (anche «scrivi una lista di» o «… di mille») si completa in «… di mille» (o 4.000, ecc.)
+    const base = prompt_.value.replace(/\s+$/, '').replace(/(\s+(mille|\d[\d.]*))?(\s+parole)?(\s+casuali)?$/i, '');
+    prompt_.value = (base ? base : 'Scrivi una lista di') + ' ' + aParole(numParole);
     autosize(); statoBottone();
     prompt_.focus({ preventScroll: true });
   }
