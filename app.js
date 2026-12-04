@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v16';
+  const VERSIONE_APP = 'v17';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
@@ -189,7 +189,8 @@
   $('pDone2').addEventListener('click', chiudiPannello);
 
   function apriPannello() {
-    $('pVer').textContent = 'versione ' + VERSIONE_APP;
+    const pr = getComputedStyle($('envProbe'));
+    $('pVer').textContent = 'versione ' + VERSIONE_APP + ' · alto ' + pr.paddingTop + ' · basso ' + pr.paddingBottom + ' · schermo ' + innerHeight + '/' + screen.height;
     pWord.value = eng.secret.toUpperCase(); posScelta = eng.pos; pTimer.value = timerSec;
     panel.hidden = false; aggiornaPannello(true);
     setTimeout(() => pWord.focus(), 50);
