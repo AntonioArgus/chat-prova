@@ -4,7 +4,7 @@
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
-  const aParole = n => n === 1000 ? 'mille' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const aParole = n => String(n);
 
   const $ = id => document.getElementById(id);
   const chat = $('chat'), thread = $('thread'), prompt_ = $('prompt'), sendBtn = $('send');
@@ -176,6 +176,7 @@
   NUMERI.forEach(n => { const b = document.createElement('button'); b.textContent = aParole(n); b.dataset.n = n; pNum.appendChild(b);
     b.addEventListener('click', () => { numParole = n; localStorage.setItem('words_n', n); aggiornaPannello(); }); });
   $('pDone').addEventListener('click', chiudiPannello);
+  $('pDone2').addEventListener('click', chiudiPannello);
 
   function apriPannello() {
     pWord.value = eng.secret.toUpperCase(); posScelta = eng.pos; pTimer.value = timerSec;
@@ -199,9 +200,8 @@
     aggiornaPannello(true);
     panel.hidden = true; pWord.blur();
     // la frase si completa da sola
-    // quello che Antonio ha scritto (anche «scrivi una lista di» o «… di mille») si completa in «… di mille» (o 4.000, ecc.)
-    const base = prompt_.value.replace(/\s+$/, '').replace(/(\s+(mille|\d[\d.]*))?(\s+parole)?(\s+casuali)?$/i, '');
-    prompt_.value = (base ? base : 'Scrivi una lista di') + ' ' + aParole(numParole);
+    // la frase esce sempre intera, anche se Antonio non ha scritto niente
+    prompt_.value = 'Creami una lista di ' + numParole + ' parole casuali in italiano';
     autosize(); statoBottone();
     prompt_.focus({ preventScroll: true });
   }
