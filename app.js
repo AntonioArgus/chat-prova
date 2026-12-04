@@ -2,7 +2,7 @@
   'use strict';
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
-  const ROW_H = 26;
+  const ROW_H = 24;
   const FRASE_FINALE = 'mille parole casuali';
 
   const $ = id => document.getElementById(id);
@@ -13,35 +13,52 @@
   let total = 1000, listEl = null, rows = new Map();   // rows: indice → {el, li}
   let hasScrolled = false;       // da quando ha scelto l'ultima lettera, ha ripreso a scorrere?
   let staleVisible = false;      // ci sono righe vecchie ancora in vista (da cambiare al primo movimento)
-  let idleT = null, lastTop = 0, busy = false;
+  let idleT = null, lastTop = 0, busy = false, sent = false;
 
   /* ---------- il finto ChatGPT ---------- */
-  function autosize() { prompt_.style.height = 'auto'; prompt_.style.height = Math.min(prompt_.scrollHeight, 120) + 'px'; }
-  function statoBottone() { const v = prompt_.value.trim().length > 0; sendBtn.className = v ? 'arrow' : 'wave'; sendBtn.innerHTML = v ? '' : '<i></i><i></i><i></i><i></i>'; }
+  const box = $('box'); let singleW = 0;
+  const misuratore = document.createElement('span');
+  misuratore.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:17px/22px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+  document.body.appendChild(misuratore);
+  function autosize() {
+    if (!singleW && !box.classList.contains('multi')) singleW = prompt_.clientWidth;
+    chat.classList.toggle('typing', prompt_.value.length > 0);
+    misuratore.textContent = prompt_.value;
+    // se il testo non sta più nella riga singola, i bottoni scendono sotto (come nell'app vera)
+    box.classList.toggle('multi', prompt_.value.includes('\n') || misuratore.offsetWidth > (singleW - 4));
+    prompt_.style.height = 'auto'; prompt_.style.height = Math.min(prompt_.scrollHeight, 110) + 'px';
+  }
+  function statoBottone() { if (busy || sent) return; const v = prompt_.value.trim().length > 0; sendBtn.className = v ? 'arrow' : 'wave'; sendBtn.innerHTML = v ? '' : '<i></i><i></i><i></i><i></i>'; }
   prompt_.addEventListener('input', () => { autosize(); statoBottone(); });
   function bubble(cls, text) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; thread.appendChild(d); chat.scrollTop = chat.scrollHeight; return d; }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   async function invia() {
     const testo = prompt_.value.trim();
-    if (!testo || busy) return;
-    busy = true;
+    if (!testo || busy || sent) return;
+    busy = true; sent = true;
     total = parseCount(testo);
-    chat.classList.add('started');
+    chat.classList.add('started'); document.body.classList.add('sent');
     bubble('user', testo);
-    prompt_.value = ''; autosize(); statoBottone(); prompt_.blur();
-    await sleep(500);
-    const bot = bubble('bot', '');
-    const n = String(total).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    const frase = 'Ecco una lista di ' + n + ' parole casuali in italiano, numerate e senza un ordine logico. Ho mescolato oggetti, animali, luoghi, emozioni, concetti astratti, persone, natura e parole quotidiane.';
-    const grassetto = 'Ecco una lista di '.length, fineGr = ('Ecco una lista di ' + n + ' parole casuali in italiano').length;
-    for (let k = 1; k <= frase.length; k++) {
-      bot.innerHTML = frase.slice(0, Math.min(k, grassetto)) + (k > grassetto ? '<b>' + frase.slice(grassetto, Math.min(k, fineGr)) + '</b>' + frase.slice(fineGr, k) : '');
-      await sleep(7 + Math.random() * 10);
-    }
+    prompt_.value = ''; autosize(); prompt_.blur();
+    sendBtn.className = 'stop'; sendBtn.innerHTML = '';
+    chat.scrollTop = 0;
     await sleep(300);
-    const h = document.createElement('h4'); h.className = 'bot'; h.textContent = 'Lista delle ' + n + ' parole'; thread.appendChild(h);
-    await sleep(200);
+    const dot = document.createElement('div'); dot.className = 'dot'; thread.appendChild(dot);
+    await sleep(1800);
+    dot.remove();
+    const bot = document.createElement('div'); bot.className = 'msg bot'; thread.appendChild(bot);
+    const n = String(total);
+    const pezzi = [['Ecco una lista di ', 0], [n + ' parole casuali', 1], [' in italiano, numerate, con oggetti, animali, luoghi, emozioni, azioni, concetti astratti e parole di uso comune. Sono mescolate tra loro.', 0]];
+    for (const [t, grassetto] of pezzi) {
+      for (const parola of t.split(/(?<= )/)) {
+        const s = document.createElement('span'); s.className = 'f'; s.textContent = parola;
+        if (grassetto) s.style.fontWeight = '700';
+        bot.appendChild(s);
+        await sleep(45 + Math.random() * 30);
+      }
+    }
+    await sleep(350);
     mostraLista();
     busy = false;
   }
@@ -50,12 +67,11 @@
 
   /* ---------- la lista infinita ---------- */
   function mostraLista() {
-    listEl = document.createElement('div'); listEl.id = 'list';
+    listEl = document.createElement('div'); listEl.id = 'list'; listEl.style.marginTop = '12px';
     listEl.style.height = (total * ROW_H) + 'px';
     thread.appendChild(listEl);
     rows.clear(); hasScrolled = false; staleVisible = false; lastTop = chat.scrollTop;
-    chat.scrollTop = listEl.offsetTop - 120;
-    lastTop = chat.scrollTop;
+    chat.scrollTop = 0; lastTop = 0;
     render();
   }
   function viewRange() {
@@ -75,7 +91,8 @@
       let rec = rows.get(i);
       if (!rec) {
         const el = document.createElement('div'); el.className = 'row-w'; el.style.top = (i * ROW_H) + 'px';
-        el.innerHTML = '<span class="n">' + (i + 1) + '.</span><span class="w"></span>';
+        const d = String(i + 1).length;
+        el.innerHTML = '<span class="n" style="width:' + (d <= 2 ? 36 : d === 3 ? 44 : 54) + 'px">' + (i + 1) + '.</span><span class="w"></span>';
         listEl.appendChild(el); rec = { el, li: -1 }; rows.set(i, rec); setRow(rec, i);
       } else if (rec.li !== eng.current) {
         const inView = i >= v.vFirst - 1 && i <= v.vLast + 1;
@@ -164,6 +181,7 @@
     const base = prompt_.value.replace(/\s+$/, '').replace(/(\s+(mille|1000))?(\s+parole)?(\s+casuali)?$/i, '');
     prompt_.value = (base ? base + ' ' : 'scrivi una lista di ') + FRASE_FINALE;
     autosize(); statoBottone();
+    prompt_.focus({ preventScroll: true });
   }
 
   /* ---------- tastiera subito, come l'app vera ---------- */
