@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v15';
+  const VERSIONE_APP = 'v16';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
