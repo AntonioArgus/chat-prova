@@ -92,3 +92,4 @@ body.sent #hTitle { opacity:0; }
 #down { background:rgba(120,120,128,.20); }
 
 .row-w.f { animation:fade .6s ease both; }
+#list.gen { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 84px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 84px),transparent); }

@@ -80,15 +80,19 @@
   // la lista nasce a blocchi, come se ChatGPT la stesse scrivendo adesso
   let freshFrom = 1e9;
   async function genera() {
+    listEl.classList.add('gen');                      // le ultime righe sfumano: si stanno ancora scrivendo
+    let primo = true;
     while (front < total) {
-      await sleep(420 + Math.random() * 320);
+      if (!primo) await sleep(450 + Math.random() * 250);
       if (!listEl) return;
       freshFrom = front;
-      front = Math.min(total, front + 8 + Math.floor(Math.random() * 11));
+      front = Math.min(total, front + (primo ? 14 : 5 + Math.floor(Math.random() * 6)));   // ≈ 12 righe al secondo
+      primo = false;
       listEl.style.height = (front * ROW_H) + 'px';
       render(false);
       setTimeout(() => { freshFrom = 1e9; }, 700);
     }
+    listEl.classList.remove('gen');
     sendBtn.className = 'wave'; sendBtn.innerHTML = '<i></i><i></i><i></i><i></i>';
     $('down').hidden = chat.scrollTop + chat.clientHeight >= chat.scrollHeight - 40;
   }
