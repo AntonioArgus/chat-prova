@@ -192,8 +192,11 @@
   // con la tastiera aperta la pagina si accorcia: la barra resta sopra la tastiera
   function adattaAltezza() {
     const vv = window.visualViewport; if (!vv) return;
-    document.body.style.height = vv.height + 'px';
-    document.body.classList.toggle('nokb', vv.height > window.innerHeight - 80);
+    const tastiera = vv.height < screen.height - 150;
+    // senza tastiera la pagina arriva ai bordi veri (bottom:0); con la tastiera si accorcia fino alla tastiera
+    document.body.style.bottom = tastiera ? 'auto' : '0';
+    document.body.style.height = tastiera ? vv.height + 'px' : 'auto';
+    document.body.classList.toggle('nokb', !tastiera);
     window.scrollTo(0, 0);
   }
   if (window.visualViewport) { visualViewport.addEventListener('resize', adattaAltezza); visualViewport.addEventListener('scroll', adattaAltezza); adattaAltezza(); }
