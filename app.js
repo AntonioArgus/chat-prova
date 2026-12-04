@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v17';
+  const VERSIONE_APP = 'v18';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
@@ -22,6 +22,7 @@
   let total = 1000, front = 0, listEl = null, rows = new Map();   // rows: indice → {el, li}
   let hasScrolled = false;       // da quando ha scelto l'ultima lettera, ha ripreso a scorrere?
   let staleVisible = false;      // ci sono righe vecchie ancora in vista (da cambiare al primo movimento)
+  let shownLetter = 0;           // la lettera che lo spettatore vede in questo momento
   let idleT = null, lastTop = 0, busy = false, sent = false;
 
   /* ---------- il finto ChatGPT ---------- */
@@ -95,7 +96,7 @@
       front = Math.min(total, front + (primo ? 14 : 5 + Math.floor(Math.random() * 6)));   // ≈ 12 righe al secondo
       primo = false;
       listEl.style.height = (front * ROW_H) + 'px';
-      render(false);
+      render(staleVisible);                // se la lettera è appena cambiata, le righe in vista non si toccano
       setTimeout(() => { freshFrom = 1e9; }, 700);
     }
     listEl.classList.remove('gen');
@@ -107,9 +108,10 @@
     return { top, first: Math.max(0, Math.floor(top / ROW_H) - 12), last: Math.min(front - 1, Math.ceil((top + chat.clientHeight) / ROW_H) + 12),
              vFirst: Math.floor(top / ROW_H), vLast: Math.ceil((top + chat.clientHeight) / ROW_H) };
   }
-  function setRow(rec, i) {
-    rec.li = eng.current;
-    rec.el.querySelector('.w').textContent = eng.wordFor(eng.current, i);
+  function setRow(rec, i, lettera) {
+    if (lettera === undefined) lettera = eng.current;
+    rec.li = lettera;
+    rec.el.querySelector('.w').textContent = eng.wordFor(lettera, i);
   }
   function render(refreshOnlyHidden) {
     if (!listEl) return;
@@ -121,7 +123,9 @@
         const el = document.createElement('div'); el.className = 'row-w' + (i >= freshFrom ? ' f' : ''); el.style.top = (i * ROW_H) + 'px';
         const d = String(i + 1).length;
         el.innerHTML = '<span class="n" style="width:' + (d <= 2 ? 36 : d === 3 ? 44 : 54) + 'px">' + (i + 1) + '.</span><span class="w"></span>';
-        listEl.appendChild(el); rec = { el, li: -1 }; rows.set(i, rec); setRow(rec, i);
+        listEl.appendChild(el); rec = { el, li: -1 }; rows.set(i, rec);
+        // una riga nuova che nasce in vista, mentre la lettera è appena cambiata, porta ancora la lettera che lo spettatore vede
+        setRow(rec, i, (staleVisible && i >= v.vFirst - 1 && i <= v.vLast + 1) ? shownLetter : eng.current);
       } else if (rec.li !== eng.current) {
         const inView = i >= v.vFirst - 1 && i <= v.vLast + 1;
         if (!(refreshOnlyHidden && inView)) setRow(rec, i);   // le righe in vista restano com'erano finché non riprende a scorrere
@@ -133,7 +137,7 @@
     if (!listEl) return;
     const moved = Math.abs(chat.scrollTop - lastTop);
     if (moved >= 2) { lastTop = chat.scrollTop; hasScrolled = true; staleVisible = false; }
-    render(false);
+    render(staleVisible);
     $('down').hidden = chat.scrollTop + chat.clientHeight >= chat.scrollHeight - 40;
     clearTimeout(idleT);
     if (timerSec > 0 && hasScrolled && eng.hasSecret() && eng.current < eng.count() - 1) idleT = setTimeout(avanza, timerSec * 1000);
@@ -144,13 +148,15 @@
   /* ---------- cambio di lettera ---------- */
   function avanza() {
     clearTimeout(idleT);
+    const prima = eng.current;
     if (!eng.next()) return;
+    if (!staleVisible) shownLetter = prima;
     hasScrolled = false; staleVisible = true;
     render(true);                       // cambia subito tutto ciò che non si vede
     if (navigator.vibrate) navigator.vibrate(30);
     aggiornaPannello();
   }
-  function indietro() { if (eng.prev()) { hasScrolled = false; render(true); if (navigator.vibrate) navigator.vibrate([20, 40, 20]); aggiornaPannello(); } }
+  function indietro() { const prima = eng.current; if (eng.prev()) { if (!staleVisible) shownLetter = prima; hasScrolled = false; staleVisible = true; render(true); if (navigator.vibrate) navigator.vibrate([20, 40, 20]); aggiornaPannello(); } }
 
   /* ---------- gesti nascosti ---------- */
   // doppio tocco sull'icona in alto a destra = prossima lettera; in alto a sinistra = lettera precedente
