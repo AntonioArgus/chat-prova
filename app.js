@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 26;
-  const FRASE_FINALE = 'parole casuali';
+  const FRASE_FINALE = 'mille parole casuali';
 
   const $ = id => document.getElementById(id);
   const chat = $('chat'), thread = $('thread'), prompt_ = $('prompt'), sendBtn = $('send');
@@ -160,8 +160,9 @@
     aggiornaPannello(true);
     panel.hidden = true; pWord.blur();
     // la frase si completa da sola
-    const t = prompt_.value;
-    if (!/casuali\s*$/i.test(t)) prompt_.value = (t.replace(/\s+$/, '') + ' ' + FRASE_FINALE).replace(/^\s+/, '');
+    // quello che Antonio ha scritto (anche «scrivi una lista di» o «… di parole») si completa in «… di mille parole casuali»
+    const base = prompt_.value.replace(/\s+$/, '').replace(/(\s+(mille|1000))?(\s+parole)?(\s+casuali)?$/i, '');
+    prompt_.value = (base ? base + ' ' : 'scrivi una lista di ') + FRASE_FINALE;
     autosize(); statoBottone();
   }
 
