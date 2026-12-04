@@ -165,5 +165,19 @@
     autosize(); statoBottone();
   }
 
+  /* ---------- tastiera subito, come l'app vera ---------- */
+  // Safari permette di aprire la tastiera solo dopo un tocco: ci proviamo all'apertura e, se non parte, al primo tocco.
+  function aprimiTastiera() { if (panel.hidden) prompt_.focus({ preventScroll: true }); }
+  aprimiTastiera();
+  document.addEventListener('pointerup', e => { if (document.activeElement !== prompt_ && panel.hidden && !busy && !listEl && !e.target.closest('#hTitle,#hLeft,#hRight')) aprimiTastiera(); }, { passive: true });
+  // con la tastiera aperta la pagina si accorcia: la barra resta sopra la tastiera
+  function adattaAltezza() {
+    const vv = window.visualViewport; if (!vv) return;
+    document.body.style.height = vv.height + 'px';
+    document.body.classList.toggle('nokb', vv.height > window.innerHeight - 80);
+    window.scrollTo(0, 0);
+  }
+  if (window.visualViewport) { visualViewport.addEventListener('resize', adattaAltezza); visualViewport.addEventListener('scroll', adattaAltezza); adattaAltezza(); }
+
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
