@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v20';
+  const VERSIONE_APP = 'v21';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
@@ -167,6 +167,15 @@
     el.addEventListener('pointerup', () => { const n = Date.now(); if (n - t0 < 450) { t0 = 0; fn(); } else t0 = n; });
   }
   doppioTocco($('hRight'), avanza);
+  // pressione lunga sul fumetto in alto a destra = ricomincia da capo, pronta per la prossima routine
+  (function () {
+    let t = null;
+    const r_ = $('hRight');
+    const start = () => { t = setTimeout(() => { t = null; if (navigator.vibrate) navigator.vibrate([15, 30, 15]); location.reload(); }, 1000); };
+    const stop = () => { clearTimeout(t); t = null; };
+    r_.addEventListener('pointerdown', start); r_.addEventListener('pointerup', stop); r_.addEventListener('pointerleave', stop); r_.addEventListener('pointercancel', stop);
+    r_.addEventListener('contextmenu', e => e.preventDefault());
+  })();
   doppioTocco($('hLeft'), indietro);
   // pressione lunga sul titolo = pannello
   (function () {
