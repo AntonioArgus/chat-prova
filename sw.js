@@ -1,8 +1,8 @@
 // Salva la pagina sul telefono, così funziona anche senza internet.
 // ORA: prima prova la rete (versione sempre fresca), se non c'è rete usa la copia salvata.
 // Quando cambi un file, cambia anche il numero della versione qui sotto e in app.js.
-const VERSIONE = 'words-v19';
-const FILE = ['index.html?v=19', 'style.css?v=19', 'app.js?v=19', 'engine.js?v=19', 'words.js?v=19', 'manifest.webmanifest?v=19', 'icon-180.png?v=19', 'icon-512.png?v=19'];
+const VERSIONE = 'words-v20';
+const FILE = ['index.html?v=20', 'style.css?v=20', 'app.js?v=20', 'engine.js?v=20', 'words.js?v=20', 'manifest.webmanifest?v=20', 'icon-180.png?v=20', 'icon-512.png?v=20'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIONE).then(c => Promise.all(FILE.map(f => fetch(f, { cache: 'no-store' }).then(r => c.put(f, r))))).then(() => self.skipWaiting()));
 });
@@ -25,7 +25,7 @@ self.addEventListener('fetch', e => {
       if (r && r.ok) cache.put(e.request, r.clone());
       return r;
     } catch (_) {
-      return (await cache.match(e.request)) || (await cache.match('index.html?v=19')) || Response.error();
+      return (await cache.match(e.request)) || (await cache.match('index.html?v=20')) || Response.error();
     }
   })());
 });

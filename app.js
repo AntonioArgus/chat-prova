@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v19';
+  const VERSIONE_APP = 'v20';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
@@ -19,6 +19,7 @@
 
   let numParole = parseInt(localStorage.getItem('words_n') || '1000', 10);
   let timerSec = parseInt(localStorage.getItem('words_timer') || '5', 10);
+  let introN = 0;                // le righe della prima schermata: tutte diverse, senza lettera pronta
   let total = 1000, front = 0, listEl = null, rows = new Map();   // rows: indice → {el, li}
   let hasScrolled = false;       // da quando ha scelto l'ultima lettera, ha ripreso a scorrere?
   let staleVisible = false;      // ci sono righe vecchie ancora in vista (da cambiare al primo movimento)
@@ -81,6 +82,7 @@
     thread.appendChild(listEl);
     rows.clear(); hasScrolled = false; staleVisible = false; lastTop = chat.scrollTop;
     chat.scrollTop = 0; lastTop = 0;
+    introN = Math.ceil((chat.clientHeight - listEl.offsetTop) / ROW_H) + 1;   // quante righe stanno nella prima schermata
     render();
     genera();
   }
@@ -111,7 +113,7 @@
   function setRow(rec, i, lettera) {
     if (lettera === undefined) lettera = eng.current;
     rec.li = lettera;
-    rec.el.querySelector('.w').textContent = eng.wordFor(lettera, i);
+    rec.el.querySelector('.w').textContent = eng.wordFor(i < introN ? 99 : lettera, i);   // 99 = lista libera, mai la lettera del segreto
   }
   function render(refreshOnlyHidden) {
     if (!listEl) return;
