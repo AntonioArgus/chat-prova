@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Chat">
 <meta name="theme-color" content="#212121">
-<link rel="manifest" href="manifest.webmanifest?v=21">
-<link rel="apple-touch-icon" href="icon-180.png?v=21">
+<link rel="manifest" href="manifest.webmanifest?v=22">
+<link rel="apple-touch-icon" href="icon-180.png?v=22">
 <title>Chat</title>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <header id="bar">
@@ -47,6 +47,8 @@
 <section id="panel" hidden>
   <div class="card">
     <div class="row"><b>Words</b><span id="pState"></span><button id="pDone2" class="done mini">Fatto</button></div>
+    <button id="pPaste" class="paste">📋 Incolla la parola dagli appunti</button>
+    <div id="pPasteMsg"></div>
     <label>Parola dello spettatore<input id="pWord" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></label>
     <div class="row">Posizione:
       <span id="pPos"></span>
@@ -68,8 +70,8 @@
   </div>
 </section>
 
-<script src="words.js?v=21"></script>
-<script src="engine.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="words.js?v=22"></script>
+<script src="engine.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>

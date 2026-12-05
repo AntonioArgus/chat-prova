@@ -94,3 +94,8 @@ body.sent #hTitle { opacity:0; }
 
 .row-w.f { animation:fade .6s ease both; }
 #list.gen { -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 84px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 84px),transparent); }
+
+/* incolla dagli appunti (pad collegato) */
+.paste { width:100%; margin:8px 0 2px; padding:13px; border-radius:12px; border:1px solid #3a5fc8; background:#1d3a8a; color:#fff; font-size:16px; font-weight:600; }
+#pPasteMsg { min-height:16px; font-size:13px; color:var(--mut); margin:4px 0 0; }
+#pPasteMsg.err { color:#ff8a65; }

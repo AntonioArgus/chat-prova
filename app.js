@@ -3,7 +3,7 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v21';
+  const VERSIONE_APP = 'v22';
   const NUMERI = [1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
@@ -205,9 +205,23 @@
   $('pDone').addEventListener('click', chiudiPannello);
   $('pDone2').addEventListener('click', chiudiPannello);
 
+  // «Incolla»: prende la parola dagli appunti del telefono (dove la scrive il pad collegato) e la mette nel campo
+  $('pPaste').addEventListener('click', async () => {
+    const msg = $('pPasteMsg'); msg.className = '';
+    try {
+      const t = await navigator.clipboard.readText();
+      const parola = (t || '').trim().split(/\s+/)[0] || '';          // la prima parola, se ce ne sono di più
+      const pulita = cleanSecret(parola);
+      if (!pulita) { msg.className = 'err'; msg.textContent = 'Negli appunti non c\u2019è nessuna parola.'; return; }
+      pWord.value = pulita.toUpperCase(); aggiornaPannello(true);
+      msg.textContent = 'Incollata: ' + pulita.toUpperCase();
+    } catch (e) { msg.className = 'err'; msg.textContent = 'Non riesco a leggere gli appunti: tocca «Incolla» nel fumetto che compare, oppure incolla a mano nel campo.'; }
+  });
+
   function apriPannello() {
     const pr = getComputedStyle($('envProbe'));
     $('pVer').textContent = 'versione ' + VERSIONE_APP + ' · alto ' + pr.paddingTop + ' · basso ' + pr.paddingBottom + ' · schermo ' + innerHeight + '/' + screen.height;
+    $('pPasteMsg').textContent = ''; $('pPasteMsg').className = '';
     pWord.value = eng.secret.toUpperCase(); posScelta = eng.pos; pTimer.value = timerSec;
     panel.hidden = false; aggiornaPannello(true);
     setTimeout(() => pWord.focus(), 50);
