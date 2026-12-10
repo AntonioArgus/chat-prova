@@ -31,13 +31,19 @@
   }
 
   function Engine(words, seed) {
-    this.words = words.map(w => w.toLowerCase());
+    this.setWords(words);
     this.seed = seed == null ? (Math.random() * 4294967296) >>> 0 : seed;
     this.secret = '';      // le lettere da far uscire
     this.pos = 3;          // in che posizione della parola scelta
     this.current = 0;      // a che lettera siamo
     this._cache = {};
   }
+  // sostituisce il dizionario (lo teniamo anche già «senza accenti» per non rifarlo a ogni ricerca)
+  Engine.prototype.setWords = function (words) {
+    this.words = words.map(w => w.toLowerCase());
+    this.nw = this.words.map(norm);
+    this._cache = {};
+  };
   Engine.prototype.setSecret = function (word, pos) {
     this.secret = cleanSecret(word);
     this.pos = Math.max(1, Math.min(9, pos | 0 || 3));
@@ -49,7 +55,9 @@
   // le parole che hanno la lettera `ch` nella posizione `pos`
   Engine.prototype.bucket = function (ch, pos) {
     pos = pos || this.pos;
-    return this.words.filter(w => w.length >= pos && norm(w)[pos - 1] === ch);
+    const out = [], nw = this.nw;
+    for (let i = 0; i < nw.length; i++) if (nw[i].length >= pos && nw[i][pos - 1] === ch) out.push(this.words[i]);
+    return out;
   };
   // quante parole abbiamo per ciascuna lettera del segreto (per avvisare se sono poche)
   Engine.prototype.report = function () {
