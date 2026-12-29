@@ -3,8 +3,8 @@
   const { Engine, parseCount, cleanSecret } = WordsEngine;
   const MIN_PAROLE = 8;               // sotto questa soglia il pannello avvisa
   const ROW_H = 24;
-  const VERSIONE_APP = 'v23';
-  const NUMERI = [1000, 2000, 3000, 4000, 5000];
+  const VERSIONE_APP = 'v24';
+  const NUMERI = [500, 1000, 2000, 3000, 4000, 5000];
   const aParole = n => String(n);
 
   const $ = id => document.getElementById(id);
@@ -17,7 +17,7 @@
   prompt_.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text/plain')); });
   const eng = new Engine(WORDS);
   // dizionario vero (660.000 parole): si carica da words.txt; finché non arriva vale quello di prova
-  fetch('words.txt?v=23').then(r => r.text()).then(t => {
+  fetch('words.txt?v=24').then(r => r.text()).then(t => {
     const l = t.split(/\r?\n/).map(w => w.trim()).filter(w => w.length >= 3);
     if (l.length > 1000) { eng.setWords(l); if (listEl) render(false); aggiornaPannello(); }
   }).catch(() => {});
