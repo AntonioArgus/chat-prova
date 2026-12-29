@@ -1,7 +1,7 @@
 // Copia offline di tutte le versioni. Una cartella vNN già pubblicata NON si modifica più: si fa la vNN+1.
 // Per pubblicare una versione: nuova cartella, aggiungerla qui in VERSIONI e in versioni.json, cambiare nome a CACHE.
-const CACHE = 'words-ingresso-4';
-const VERSIONI = [24, 25, 26, 27, 28];
+const CACHE = 'words-ingresso-5';
+const VERSIONI = [24, 25, 26, 27, 28, 29];
 const FILE = ['index.html', 'aggiorna.js', 'versioni.json', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'words.txt']
   .concat(...VERSIONI.map(v => ['index.html', 'style.css', 'app.js', 'engine.js', 'words.js'].map(f => 'v' + v + '/' + f)));
 self.addEventListener('install', e => {
