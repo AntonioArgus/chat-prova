@@ -1,5 +1,6 @@
 {
   "partenza": 24,
-  "versioni": [24, 25],
-  "novita": { "25": "Parola dal pad Lumen e finta scrittura." }
+  "sicura": 24,
+  "versioni": [24, 25, 26],
+  "novita": { "26": "Parola dal pad Lumen, finta scrittura, parola leggibile senza aprire questo menu." }
 }
