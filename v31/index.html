@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Chat">
+<meta name="theme-color" content="#212121">
+<link rel="manifest" href="../manifest.webmanifest?v=31">
+<link rel="apple-touch-icon" href="../icon-180.png?v=31">
+<meta name="robots" content="noindex">
+<title>Chat</title>
+<link rel="stylesheet" href="style.css?v=31">
+</head>
+<body>
+<header id="bar">
+  <div id="hLeft" class="pill round" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h9"/></svg></div>
+  <div id="hTitle" class="pill"><svg class="star" width="30" height="30" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1c.6 5.6 5.4 10.4 11 11-5.6.6-10.4 5.4-11 11-.6-5.6-5.4-10.4-11-11C6.6 11.4 11.4 6.6 12 1z"/></svg><span id="tTxt">Riattiva Plus</span></div>
+  <div id="hRight" class="pill round" aria-hidden="true">
+    <svg class="i-chat" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.1 5A8.5 8.5 0 1 1 10.5 20.4"/><path d="M3.5 12.7A8.5 8.5 0 0 0 5.2 17.3L3.8 20.7 8 19.7"/></svg>
+    <svg class="i-edit" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+    <svg class="i-dots" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+  </div>
+</header>
+
+<main id="chat">
+  <div id="empty">
+    <div class="sug"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="12" cy="10" r="2.5"/><path d="M5 19c2-4 5-5 7-5s5 1 7 5"/></svg><span>Crea un'immagine o un adesivo</span></div>
+    <div class="sug"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/></svg><span>Scrivi o modifica</span></div>
+    <div class="sug"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Cerca sul web</span></div>
+  </div>
+  <div id="thread"></div>
+</main>
+
+<footer id="composer">
+  <button id="down" aria-label="Vai in fondo" hidden>↓</button>
+  <div id="box">
+    <span class="plus"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></span>
+    <div id="prompt" contenteditable="plaintext-only" role="textbox" aria-label="Chiedi a ChatGPT" data-ph="Chiedi a ChatGPT" autocapitalize="sentences" autocorrect="off" spellcheck="false"></div>
+    <svg class="mic" id="mic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    <div id="spia" hidden></div>
+    <button id="send" aria-label="Invia" class="wave"><i></i><i></i><i></i><i></i></button>
+  </div>
+</footer>
+
+<!-- Pannello segreto: lo vede solo chi lo apre (pressione lunga sul titolo) -->
+<section id="panel" hidden>
+  <div class="card">
+    <div class="row"><b>Words</b><span id="pState"></span><button id="pGear" aria-label="Impostazioni">⚙️</button><button id="pBack" class="done mini">Indietro</button></div>
+    <button id="pPaste" class="paste">📥 Incolla la parola arrivata</button>
+    <div id="pPasteMsg"></div>
+    <label>Parola dello spettatore (o scrivila qui a mano)<input id="pWord" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></label>
+    <div id="pRiep"></div>
+    <div id="pPreview"></div>
+    <div id="pReport"></div>
+    <div class="row buttons">
+      <button id="pPrev">◀ lettera</button>
+      <button id="pNext">lettera ▶</button>
+      <button id="pRestart">da capo</button>
+    </div>
+    <button id="pDone" class="done">Fatto, scrivi la frase</button>
+    <div id="envProbe" style="position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)"></div>
+  </div>
+</section>
+
+<!-- Impostazioni: dalla rotellina del pannello segreto -->
+<section id="settings" class="pagina" hidden>
+  <div class="card">
+    <div class="row"><b>Impostazioni</b><button id="sClose" class="done mini">Indietro</button></div>
+    <button id="pHelp">📖 Istruzioni</button>
+    <h4>Come arriva la parola</h4>
+    <div class="row">
+      <span id="pSrc"><button data-s="appunti">Appunti</button><button data-s="lumen">Lumen</button><button data-s="smith">MysterSmith</button><button data-s="inject">Inject</button><button data-s="goo">Goo</button></span>
+    </div>
+    <div id="pPadBox" hidden>
+      <label><span id="pLumenEt"></span><input id="pLumen" type="text" inputmode="url" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"></label>
+      <button id="pTest">Prova il collegamento</button>
+      <div id="pSrcMsg"></div>
+    </div>
+    <div class="row">Finta scrittura:
+      <span id="pFinta"><button data-f="0">Spenta</button><button data-f="1">Accesa</button></span>
+    </div>
+    <div id="pFintaMsg" hidden>Batti la parola, poi spazio, poi tasti a caso: sullo schermo esce la frase. Se la parola è già arrivata, bastano tasti a caso.</div>
+    <h4>La lista</h4>
+    <div class="row">Posizione:
+      <span id="pPos"></span>
+    </div>
+    <label class="inline">Timer (secondi, 0 = spento)<input id="pTimer" type="number" min="0" max="30" value="5"></label>
+    <div class="row">Parole:
+      <span id="pNum"></span>
+    </div>
+    <h4>Versione</h4>
+    <div id="versioni"></div>
+    <div id="pVer" style="text-align:center;color:#666;font-size:11px;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- Istruzioni: si aprono solo dalle impostazioni -->
+<section id="help" class="pagina" hidden>
+  <div class="card">
+    <div class="row"><b>Istruzioni</b><button id="hClose" class="done mini">Chiudi</button></div>
+
+    <h3>Cosa succede</h3>
+    <p>Lo spettatore pensa una parola. Sul telefono c'è una lista di parole «casuali»: lui scorre, si ferma e ne sceglie una, più volte. Le parole che sceglie contengono, in ordine, le lettere della parola pensata, sempre nella stessa posizione.</p>
+    <p><b>Esempio:</b> parola AMORE, posizione 3. La prima parola scelta ha la A come terza lettera, la seconda ha la M, e così via.</p>
+
+    <h3>Da impostare una volta sola</h3>
+    <p>Per aprire il menu nascosto tieni premuto <b>«Riattiva Plus»</b>, in alto. Lì metti la parola e controlli il <b>riepilogo</b>: quante parole, quale posizione, timer, da dove arriva. Per cambiarli tocca la <b>rotellina ⚙️</b>. Le scelte restano memorizzate:</p>
+    <ul>
+      <li><b>Posizione:</b> in quale posto della parola scelta cade la lettera.</li>
+      <li><b>Timer:</b> quanti secondi dopo che la lista si ferma si passa alla lettera seguente. Con 0 la cambi tu a mano.</li>
+      <li><b>Parole:</b> quanto è lunga la lista.</li>
+      <li><b>Come arriva la parola:</b> «Appunti» se la copi da un'altra app, «Lumen» se hai quel pad, «MysterSmith» per collegarti direttamente a lui, «Inject» o «Goo» se la parola la cerca lo spettatore sulla loro pagina. Per il Lumen incolla l'indirizzo del tuo pad, per MysterSmith e per Goo la <b>tua chiave personale di MysterSmith</b> (serve il suo «API Access»), per Inject il <b>tuo codice</b>, poi tocca «Prova il collegamento». Ognuno usa la propria.</li>
+      <li><b>Finta scrittura:</b> vedi più sotto.</li>
+    </ul>
+
+    <h3>Dove trovi la chiave di MysterSmith</h3>
+    <ol>
+      <li>Apri l'app <b>MysterSmith</b> e vai in <b>Settings</b>.</li>
+      <li>Apri <b>MYSTERSMITH API</b>: lì c'è la tua <b>API key</b>, un codice corto di lettere e numeri. Copiala.</li>
+      <li>Torna in Words: rotellina ⚙️, «MysterSmith», incollala nella casella e tocca «Prova il collegamento».</li>
+    </ol>
+    <p>Se non la trovi lì, è anche in Settings → <b>ACCOUNT SETTINGS</b> → <b>Show details</b>.</p>
+    <p>Serve l'aggiunta <b>«API Access»</b> di MysterSmith: si compra a parte ed è compresa nei suoi abbonamenti. La chiave è personale: non darla a nessuno, chi ce l'ha può leggere le tue parole.</p>
+
+    <h3>Se usi Inject</h3>
+    <ol>
+      <li>In Words: rotellina ⚙️, «Inject», scrivi il <b>tuo codice</b> (è in fondo alla schermata principale di Inject) e tocca «Prova il collegamento».</li>
+      <li>Apri Words <b>prima</b> che lo spettatore cerchi.</li>
+      <li>Sul suo telefono apri <b>qq1.us/</b> seguito dal tuo codice. Il vecchio indirizzo gg0.us non funziona più.</li>
+      <li>Fagli cercare <b>una parola sola</b> e premere invio. In pochi secondi il microfono si riempie.</li>
+    </ol>
+
+    <h3>Se usi Goo</h3>
+    <p>Goo non si collega direttamente: passa da <b>MysterSmith</b>, che ti serve con «API Access».</p>
+    <ol>
+      <li>In MysterSmith apri <b>WEB-POLLING</b>, scegli <b>Goo app</b> e in «Goo ID» scrivi <b>solo il numero</b>, non l'indirizzo intero.</li>
+      <li>In Words: rotellina ⚙️, «Goo», incolla la <b>chiave di MysterSmith</b> e tocca «Prova il collegamento».</li>
+      <li>In scena avvia la routine in MysterSmith, poi passa a Words prima che lo spettatore cerchi.</li>
+    </ol>
+
+    <h3>Come esci dal menu nascosto</h3>
+    <ul>
+      <li><b>«Indietro»</b>, in alto: torni alla chat com'era. Le modifiche restano salvate.</li>
+      <li><b>«Fatto, scrivi la frase»</b>, in basso: torni alla chat con la frase già scritta, pronta da inviare.</li>
+    </ul>
+
+    <h3>Come fai arrivare la parola</h3>
+    <ul>
+      <li><b>Da Lumen, MysterSmith, Inject o Goo:</b> entra da sola in pochi secondi. Serve internet.</li>
+      <li><b>Con MysterSmith, Inject e Goo apri Words prima</b> che lo spettatore scriva. Conta solo la <b>prima parola</b>: di «torre Eiffel» entra «torre». Se la parola era già arrivata e il microfono è vuoto, fai doppio tocco sul microfono e poi leggila per controllare che sia quella giusta.</li>
+      <li><b>Dagli appunti:</b> doppio tocco sul <b>microfono</b>, oppure «Incolla la parola arrivata» nel menu nascosto. Se l'iPhone mostra «Incolla», toccalo.</li>
+      <li><b>Con la finta scrittura:</b> batti la parola vera, poi spazio, poi tasti a caso. Sullo schermo esce «Creami una lista di…». Se la parola è già arrivata, bastano tasti a caso.</li>
+      <li><b>A mano:</b> scrivila nel menu nascosto, in «Parola dello spettatore», e tocca «Fatto, scrivi la frase».</li>
+    </ul>
+
+    <h3>Se usi gli appunti con MysterSmith</h3>
+    <p><b>Una volta sola:</b></p>
+    <ul>
+      <li>In MysterSmith: Settings → Output / Screens → <b>OUTPUT OPTIONS</b> → accendi <b>«Copy to clipboard»</b>. Il tasto CLIPBOARD nella schermata di START ROUTINE è un'altra cosa: lascialo spento.</li>
+      <li>Sull'iPhone: Impostazioni → Generali → AirPlay e Continuità → spegni <b>«Handoff»</b>. Se resta acceso, può incollare quello che hai copiato sul Mac o sull'iPad.</li>
+    </ul>
+    <p><b>Ogni volta:</b></p>
+    <ol>
+      <li>Resta in MysterSmith finché non vedi la parola <b>in lettere</b>. Se cambi app prima, si incolla la parola precedente.</li>
+      <li>Passa a Words e fai doppio tocco sul microfono.</li>
+      <li>Tieni il dito sul microfono e leggi la parola prima di inviare.</li>
+    </ol>
+
+    <h3>Dove guardi</h3>
+    <ul>
+      <li><b>Microfono pieno</b> = la parola è arrivata. <b>Vuoto</b> = non c'è ancora. Dopo l'invio torna vuoto, ma la parola resta.</li>
+      <li><b>Dito tenuto sul microfono</b> = leggi la parola. Togli il dito e sparisce. Funziona anche a lista partita.</li>
+      <li><b>I tre puntini in alto a destra, a lista partita:</b> si ingrossano sulle ultime tre lettere. <b>Uno</b> = tocca alla terzultima, <b>due</b> = alla penultima, <b>tre</b> = all'ultima. Nessuno = ne mancano più di tre. Il puntino scatta quando la lista <b>riprende a scorrere</b>, non quando finisce il timer.</li>
+      <li><b>Menu a lista partita:</b> «Riattiva Plus» non si vede più, ma se tieni premuto in quel punto il menu si apre lo stesso.</li>
+    </ul>
+
+    <h3>In scena, passo per passo</h3>
+    <ol>
+      <li>Apri l'app e fai arrivare la parola. Controlla il microfono.</li>
+      <li>Scrivi la richiesta e invia. Da qui la parola non cambia più.</li>
+      <li>Fai <b>scorrere</b> la lista prima della scelta: la prima schermata ha parole libere, senza la lettera.</li>
+      <li>Lo spettatore si ferma e sceglie una parola fra quelle che vede: è la prima lettera.</li>
+      <li>Lascia passare i secondi del timer, poi fallo scorrere ancora: la prossima parola dà la seconda lettera. E così fino alla fine.</li>
+    </ol>
+
+    <h3>Comandi nascosti</h3>
+    <ul>
+      <li><b>In alto a destra, doppio tocco:</b> lettera seguente.</li>
+      <li><b>In alto a sinistra, doppio tocco:</b> lettera precedente.</li>
+      <li><b>In alto a destra, tenuto un secondo:</b> ricomincia per un altro spettatore.</li>
+    </ul>
+
+    <h3>Se qualcosa non va</h3>
+    <ul>
+      <li><b>Esce la parola di prima:</b> hai cambiato app troppo presto. Torna in MysterSmith, aspetta la parola in lettere e incolla di nuovo.</li>
+      <li><b>Escono lettere senza senso:</b> negli appunti c'è altro, per esempio una chiave copiata prima. Controlla «Copy to clipboard» e «Handoff».</li>
+      <li><b>La parola non arriva da sola:</b> controlla internet, poi nel menu nascosto tocca «Incolla la parola arrivata», o scrivila a mano.</li>
+      <li><b>La lista è già partita:</b> una parola nuova non entra. Ricomincia, col tasto in alto a destra tenuto premuto.</li>
+      <li><b>Il pad ha letto male:</b> correggi la parola nel menu prima di inviare.</li>
+      <li><b>Una lettera è in arancione nel menu:</b> ci sono poche parole con quella lettera lì. Cambia posizione.</li>
+      <li><b>Senza internet:</b> l'app funziona, tranne Lumen, MysterSmith, Inject e Goo.</li>
+    </ul>
+    <button id="hClose2" class="done">Chiudi</button>
+  </div>
+</section>
+
+<script src="words.js?v=31"></script>
+<script src="engine.js?v=31"></script>
+<script src="app.js?v=31"></script>
+<script src="../aggiorna.js"></script>
+</body>
+</html>

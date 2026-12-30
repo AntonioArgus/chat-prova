@@ -1,5 +1,5 @@
 {
   "partenza": 24,
-  "versioni": [24, 25, 26, 27, 28, 29, 30],
-  "novita": { "30": "La parola arriva anche da Inject e da Goo. I tre puntini segnano le ultime tre lettere.", "29": "Istruzioni più complete per chi usa gli appunti.", "28": "Dal menu si torna indietro senza scrivere la frase.", "27": "Collegamento diretto a MysterSmith con la tua chiave.", "26": "Parola dal pad Lumen, finta scrittura, parola leggibile senza aprire questo menu." }
+  "versioni": [24, 25, 26, 27, 28, 29, 30, 31],
+  "novita": { "31": "I puntini si accendono quando la lista riprende a scorrere.", "30": "La parola arriva anche da Inject e da Goo. I tre puntini segnano le ultime tre lettere.", "29": "Istruzioni più complete per chi usa gli appunti.", "28": "Dal menu si torna indietro senza scrivere la frase.", "27": "Collegamento diretto a MysterSmith con la tua chiave.", "26": "Parola dal pad Lumen, finta scrittura, parola leggibile senza aprire questo menu." }
 }
